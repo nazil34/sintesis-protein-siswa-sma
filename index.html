@@ -491,7 +491,7 @@
             onclick="closeModal('info-modal')"
             class="bg-blue-100 hover:bg-blue-200 text-blue-700 font-bold py-3 px-6 rounded-xl transition w-full"
           >
-            Selesai
+            Saya Mengerti
           </button>
         </div>
       </div>
@@ -526,7 +526,7 @@
           id: 3,
           title: "Terminasi Transkripsi",
           desc: "Penyalinan selesai. Rantai mRNA tunggal terlepas. DNA kembali menutup dan berpilin. mRNA siap keluar dari inti sel menuju sitoplasma.",
-          duration: 16, // KECEPATAN DIPERLAMBAT agar lebih natural
+          duration: 28, // KECEPATAN SANGAT DIPERLAMBAT untuk visibilitas optimal
           loc: "Inti Sel (Nukleus)",
         },
         {
@@ -838,9 +838,15 @@
       }
 
       // Menggambar Basa Nitrogen (Kotak berwarna dengan Teks)
-      function drawNucleotide(x, y, type, isRNA = false) {
+      function drawNucleotide(x, y, type, isRNA = false, isDetaching = false) {
         const size = 26; // Sedikit lebih besar
         const radius = 6;
+
+        // Memberikan efek cahaya (glow) jika sedang tahap terlepas
+        if (isDetaching && isRNA) {
+          ctx.shadowColor = "#FFFAFA"; // Kuning terang
+          ctx.shadowBlur = 15;
+        }
 
         ctx.fillStyle = C[type] || "#fff";
         ctx.beginPath();
@@ -849,7 +855,16 @@
         } else {
           ctx.roundRect(x - size / 2, y - size / 2, size, size, radius);
         }
+
+        // Outline khusus efek detaching
+        if (isDetaching && isRNA) {
+          ctx.strokeStyle = "#fde047";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
         ctx.fill();
+        ctx.shadowBlur = 0; // Segera reset shadow agar tidak menyebar ke elemen lain
 
         // Highlight efek kaca
         ctx.fillStyle = "rgba(255,255,255,0.2)";
@@ -1140,6 +1155,7 @@
                 char: baseRna,
                 isRNA: true,
                 alpha: rnaAlpha,
+                isDetaching: step === 3,
               });
 
               // Tulang punggung mRNA
@@ -1169,6 +1185,7 @@
                   x2: rnaX,
                   y2: rnaY,
                   alpha: 1,
+                  isDetaching: step === 3,
                 });
               }
             }
@@ -1196,14 +1213,28 @@
             ctx.lineTo(item.x2, item.y2);
             ctx.stroke();
           } else if (item.type === "mrna-backbone") {
-            ctx.strokeStyle = C.rnaBackbone;
+            // Beri warna khusus (Kuning Terang) saat sedang melepas diri
+            if (item.isDetaching) {
+              ctx.strokeStyle = "#FBFBF9";
+              ctx.shadowColor = "#FFFAFA";
+              ctx.shadowBlur = 8;
+            } else {
+              ctx.strokeStyle = C.rnaBackbone;
+            }
             ctx.lineWidth = 4;
             ctx.beginPath();
             ctx.moveTo(item.x1, item.y1);
             ctx.lineTo(item.x2, item.y2);
             ctx.stroke();
+            ctx.shadowBlur = 0; // Reset
           } else if (item.type === "base") {
-            drawNucleotide(item.x, item.y, item.char, item.isRNA);
+            drawNucleotide(
+              item.x,
+              item.y,
+              item.char,
+              item.isRNA,
+              item.isDetaching,
+            );
           }
         });
         ctx.globalAlpha = 1; // Reset
