@@ -1,0 +1,1510 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Sintesis Protein Interaktif | Edukasi SMA</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #f8fafc;
+        color: #0f172a;
+        overflow: hidden; /* Mengunci body agar tidak memantul di HP */
+      }
+
+      /* Styling untuk Canvas */
+      #sim-canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        /* Grid subtle untuk kesan mikroskopis/laboratorium */
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        background-size: 20px 20px;
+      }
+
+      /* Custom Scrollbar untuk Panel Samping & Modal */
+      .custom-scrollbar::-webkit-scrollbar {
+        width: 6px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-track {
+        background: #f1f5f9;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 10px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+
+      /* Animasi Transisi Teks */
+      .fade-in {
+        animation: fadeIn 0.5s ease-out forwards;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(5px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Garis Penghubung Timeline */
+      .timeline-line {
+        position: absolute;
+        left: 36px; /* Disesuaikan dengan padding dan ukuran dot */
+        top: 24px;
+        bottom: 24px;
+        width: 2px;
+        background-color: #e2e8f0;
+        z-index: 0;
+      }
+
+      /* Modal Overlay */
+      .modal-overlay {
+        background-color: rgba(15, 23, 42, 0.6);
+        backdrop-filter: blur(4px);
+      }
+    </style>
+  </head>
+  <body class="h-[100dvh] w-screen flex flex-col antialiased">
+    <!-- SCREEN 1: HALAMAN PEMBUKA (Bisa di-scroll jika konten panjang di HP) -->
+    <div
+      id="intro-screen"
+      class="absolute inset-0 z-50 overflow-y-auto bg-slate-50 transition-opacity duration-500 w-full h-full custom-scrollbar"
+    >
+      <!-- Container dengan min-height agar elemen selalu di tengah -->
+      <div
+        class="min-h-full flex flex-col items-center justify-center p-4 sm:p-6 py-10"
+      >
+        <div
+          class="max-w-3xl w-full bg-white rounded-3xl shadow-xl p-6 sm:p-8 md:p-12 text-center border border-slate-100 my-auto"
+        >
+          <!-- Ikon DNA -->
+          <div class="mb-6 flex justify-center">
+            <div
+              class="h-20 w-20 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 shadow-inner"
+            >
+              <i data-lucide="dna" class="w-10 h-10"></i>
+            </div>
+          </div>
+
+          <!-- Judul Utama -->
+          <h1
+            class="text-3xl md:text-4xl lg:text-5xl font-bold text-slate-800 mb-4 tracking-tight"
+          >
+            Sintesis Protein Interaktif
+          </h1>
+          <h2 class="text-base md:text-lg text-blue-600 font-semibold mb-6">
+            Memahami Alur Kehidupan di Tingkat Selular
+          </h2>
+
+          <!-- Penjelasan -->
+          <div
+            class="text-slate-600 mb-8 text-left space-y-4 leading-relaxed text-sm md:text-base bg-slate-50 p-5 md:p-6 rounded-2xl border border-slate-100"
+          >
+            <p>
+              <strong>Sintesis Protein</strong> adalah proses luar biasa di mana
+              kode genetik dalam DNA diterjemahkan menjadi protein. Protein
+              inilah yang membentuk struktur tubuh, enzim, dan mengatur segala
+              fungsi kehidupan makhluk hidup.
+            </p>
+            <p>Proses ini terbagi menjadi dua tahap utama:</p>
+            <ul class="list-none space-y-4 mt-2">
+              <li class="flex items-start gap-3">
+                <div class="bg-pink-100 p-2 rounded-lg shrink-0">
+                  <i data-lucide="copy" class="w-5 h-5 text-pink-500"></i>
+                </div>
+                <span class="pt-1"
+                  ><strong>1. Transkripsi (di Inti Sel):</strong> DNA membuka
+                  dan informasinya disalin menjadi molekul perantara yaitu
+                  <strong>mRNA</strong>.</span
+                >
+              </li>
+              <li class="flex items-start gap-3">
+                <div class="bg-emerald-100 p-2 rounded-lg shrink-0">
+                  <i data-lucide="factory" class="w-5 h-5 text-emerald-500"></i>
+                </div>
+                <span class="pt-1"
+                  ><strong>2. Translasi (di Ribosom):</strong> Kode pada mRNA
+                  dibaca oleh Ribosom dan diterjemahkan oleh
+                  <strong>tRNA</strong> untuk merakit rantai asam amino
+                  (protein).</span
+                >
+              </li>
+            </ul>
+          </div>
+
+          <!-- Tombol Mulai -->
+          <button
+            onclick="startApp()"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-4 px-10 rounded-full transition-all transform hover:scale-105 shadow-lg shadow-blue-500/30"
+          >
+            Mulai Simulasi <i data-lucide="play-circle" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 2: MAIN APLIKASI (Terkunci, hanya bagian tertentu yang scrollable) -->
+    <div
+      id="app-screen"
+      class="hidden h-full w-full flex flex-col bg-slate-100 relative"
+    >
+      <!-- HEADER / NAVBAR -->
+      <header
+        class="bg-white border-b border-slate-200 px-3 md:px-6 py-3 flex flex-wrap lg:flex-nowrap items-center justify-between shrink-0 shadow-sm z-20 gap-3"
+      >
+        <!-- Kiri: Tombol Back & Judul -->
+        <div class="flex items-center gap-2 md:gap-3">
+          <button
+            onclick="goToIntro()"
+            class="p-2 hover:bg-slate-100 rounded-lg text-slate-500 transition"
+            title="Kembali ke Beranda"
+          >
+            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+          </button>
+          <div class="flex items-center gap-2">
+            <div
+              class="h-8 w-8 bg-blue-100 rounded lg:flex items-center justify-center text-blue-600 hidden"
+            >
+              <i data-lucide="dna" class="w-5 h-5"></i>
+            </div>
+            <h2
+              class="text-base md:text-lg font-bold text-slate-800 whitespace-nowrap"
+            >
+              Sintesis Protein
+            </h2>
+          </div>
+        </div>
+
+        <!-- Tengah/Bawah (HP): MODE SELECTOR -->
+        <div
+          class="flex bg-slate-100 p-1 rounded-lg border border-slate-200 shadow-inner overflow-x-auto w-full lg:w-auto order-last lg:order-none"
+        >
+          <button
+            onclick="setMode(0)"
+            id="btn-mode-0"
+            class="mode-btn px-3 md:px-4 py-2 md:py-1.5 text-xs md:text-sm font-bold rounded-md transition-all bg-white shadow text-blue-600 whitespace-nowrap flex-1 lg:flex-none text-center"
+          >
+            Semua Proses
+          </button>
+          <button
+            onclick="setMode(1)"
+            id="btn-mode-1"
+            class="mode-btn px-3 md:px-4 py-2 md:py-1.5 text-xs md:text-sm font-bold rounded-md transition-all text-slate-500 hover:text-slate-700 whitespace-nowrap flex-1 lg:flex-none text-center"
+          >
+            Transkripsi
+          </button>
+          <button
+            onclick="setMode(2)"
+            id="btn-mode-2"
+            class="mode-btn px-3 md:px-4 py-2 md:py-1.5 text-xs md:text-sm font-bold rounded-md transition-all text-slate-500 hover:text-slate-700 whitespace-nowrap flex-1 lg:flex-none text-center"
+          >
+            Translasi
+          </button>
+        </div>
+
+        <!-- Kanan: INFO BUTTON -->
+        <div class="flex items-center gap-2 ml-auto lg:ml-0">
+          <button
+            onclick="openModal('info-modal')"
+            class="text-slate-500 hover:text-blue-600 flex items-center gap-1.5 px-3 py-1.5 border border-slate-200 rounded-lg hover:bg-blue-50 transition text-sm font-medium whitespace-nowrap bg-white"
+          >
+            <i data-lucide="info" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Istilah Penting</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- MAIN LAYOUT (CANVAS + PANEL TIMELINE) -->
+      <div class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
+        <!-- KIRI / ATAS (HP): CANVAS ANIMASI -->
+        <div
+          class="lg:flex-[3] relative p-2 md:p-4 bg-slate-200 flex flex-col h-[50dvh] lg:h-auto shrink-0 z-10 shadow-md lg:shadow-none"
+        >
+          <!-- Wrapper Canvas Utama -->
+          <div
+            class="flex-1 relative rounded-xl overflow-hidden shadow-xl bg-slate-900 border border-slate-800 min-h-[250px]"
+          >
+            <!-- Indikator Lokasi (Kiri Atas) -->
+            <div
+              id="location-badge"
+              class="absolute top-3 left-3 md:top-4 md:left-4 bg-black/50 backdrop-blur-md text-white px-3 py-1.5 rounded-full text-xs font-semibold border border-white/10 z-10 flex items-center gap-2 shadow-lg"
+            >
+              <i data-lucide="microscope" class="w-3.5 h-3.5 text-blue-400"></i>
+              <span id="location-text">Inti Sel (Nukleus)</span>
+            </div>
+
+            <!-- Legenda Basa Nitrogen (Kanan Atas) -->
+            <div
+              class="absolute top-3 right-3 md:top-4 md:right-4 bg-black/50 backdrop-blur-md text-white px-2.5 py-1.5 rounded-lg border border-white/10 z-10 flex flex-wrap gap-2 md:gap-3 text-[9px] md:text-[10px] font-bold shadow-lg justify-end max-w-[150px] md:max-w-none pointer-events-none"
+            >
+              <span class="flex items-center gap-1"
+                ><div
+                  class="w-2.5 h-2.5 rounded"
+                  style="background-color: #ef4444"
+                ></div>
+                A</span
+              >
+              <span class="flex items-center gap-1"
+                ><div
+                  class="w-2.5 h-2.5 rounded"
+                  style="background-color: #3b82f6"
+                ></div>
+                T</span
+              >
+              <span class="flex items-center gap-1"
+                ><div
+                  class="w-2.5 h-2.5 rounded"
+                  style="background-color: #10b981"
+                ></div>
+                G</span
+              >
+              <span class="flex items-center gap-1"
+                ><div
+                  class="w-2.5 h-2.5 rounded"
+                  style="background-color: #eab308"
+                ></div>
+                C</span
+              >
+              <span class="flex items-center gap-1"
+                ><div
+                  class="w-2.5 h-2.5 rounded"
+                  style="background-color: #a855f7"
+                ></div>
+                U</span
+              >
+            </div>
+
+            <!-- Elemen Canvas -->
+            <canvas id="sim-canvas"></canvas>
+
+            <!-- Progress Bar Overlay (Atas Canvas) -->
+            <div class="absolute top-0 left-0 right-0 h-1 bg-white/10">
+              <div
+                id="progress-bar"
+                class="h-full bg-blue-500 w-0 transition-all duration-300"
+              ></div>
+            </div>
+          </div>
+
+          <!-- Kontrol Bawah Canvas -->
+          <div
+            class="mt-2 md:mt-3 flex items-center justify-between bg-white p-2 px-3 md:p-3 rounded-xl border border-slate-300 shadow-sm shrink-0"
+          >
+            <button
+              onclick="resetSim()"
+              class="flex items-center gap-1.5 px-2 py-2 text-slate-500 hover:text-red-500 hover:bg-red-50 rounded-lg font-bold text-xs md:text-sm transition"
+              title="Mulai Ulang Animasi"
+            >
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              <span class="hidden sm:inline">Reset</span>
+            </button>
+
+            <div class="flex items-center gap-3 md:gap-4">
+              <button
+                onclick="prevStep()"
+                class="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-full transition disabled:opacity-30"
+              >
+                <i data-lucide="skip-back" class="w-5 h-5 md:w-6 md:h-6"></i>
+              </button>
+              <button
+                id="main-play-btn"
+                onclick="togglePlay()"
+                class="w-12 h-12 md:w-14 md:h-14 flex items-center justify-center bg-blue-600 text-white rounded-full hover:bg-blue-700 shadow-lg shadow-blue-500/40 transition transform hover:scale-105"
+              >
+                <i
+                  id="play-icon"
+                  data-lucide="pause"
+                  class="w-5 h-5 md:w-6 md:h-6"
+                ></i>
+              </button>
+              <button
+                onclick="nextStep()"
+                class="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-full transition disabled:opacity-30"
+              >
+                <i data-lucide="skip-forward" class="w-5 h-5 md:w-6 md:h-6"></i>
+              </button>
+            </div>
+
+            <div
+              class="w-16 md:w-20 text-right text-[10px] md:text-xs font-bold text-slate-400"
+              id="speed-indicator"
+            >
+              Speed: 0.5x
+            </div>
+          </div>
+        </div>
+
+        <!-- KANAN / BAWAH (HP): PANEL PENJELASAN (TIMELINE) -->
+        <aside
+          class="flex-1 bg-white border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col overflow-hidden w-full lg:max-w-md shrink-0"
+        >
+          <div
+            class="p-3 md:p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50 shrink-0 shadow-sm lg:shadow-none z-10"
+          >
+            <h3
+              class="font-bold text-slate-800 flex items-center gap-2 text-sm md:text-base"
+            >
+              <i
+                data-lucide="list-video"
+                class="w-4 h-4 md:w-5 md:h-5 text-blue-500"
+              ></i>
+              Tahapan Proses
+            </h3>
+            <span
+              id="step-counter"
+              class="text-xs font-bold px-2.5 py-1 bg-blue-100 text-blue-700 rounded-full shadow-inner border border-blue-200"
+              >Tahap 1/7</span
+            >
+          </div>
+
+          <!-- Timeline Container (BISA DI-SCROLL) -->
+          <div
+            class="flex-1 overflow-y-auto p-4 md:p-6 custom-scrollbar relative"
+            id="scroll-container"
+          >
+            <div class="timeline-line"></div>
+            <div
+              id="timeline-container"
+              class="space-y-6 relative z-10 pb-10 lg:pb-0"
+            >
+              <!-- Konten disuntikkan via JavaScript -->
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- MODAL INFO ISTILAH -->
+    <div
+      id="info-modal"
+      class="fixed inset-0 z-[100] modal-overlay hidden flex items-center justify-center p-4 opacity-0 transition-opacity duration-300"
+    >
+      <div
+        class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-5 md:p-6 transform scale-95 transition-transform duration-300 flex flex-col max-h-[85dvh]"
+        id="info-modal-content"
+      >
+        <div
+          class="flex justify-between items-center mb-4 border-b pb-3 shrink-0"
+        >
+          <h2
+            class="text-lg md:text-xl font-bold text-slate-800 flex items-center gap-2"
+          >
+            <i data-lucide="book-open" class="w-5 h-5 text-blue-600"></i>
+            Istilah Penting
+          </h2>
+          <button
+            onclick="closeModal('info-modal')"
+            class="text-slate-400 hover:text-red-500 transition rounded-lg p-1 hover:bg-slate-100 bg-slate-50 border border-slate-200"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div
+          class="space-y-3 overflow-y-auto custom-scrollbar pr-2 text-sm text-slate-600 flex-1"
+        >
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+            <h3
+              class="font-bold text-slate-800 text-sm md:text-base mb-1 flex items-center gap-2"
+            >
+              <div class="w-2 h-2 rounded-full bg-blue-500"></div>
+              DNA (Deoxyribonucleic Acid)
+            </h3>
+            <p class="text-xs md:text-sm">
+              Materi genetik rantai ganda berpilin (double helix). Menyimpan
+              instruksi pembuatan protein. Basa nitrogennya: Adenin (A), Timin
+              (T), Guanin (G), Sitosin (C).
+            </p>
+          </div>
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+            <h3
+              class="font-bold text-slate-800 text-sm md:text-base mb-1 flex items-center gap-2"
+            >
+              <div class="w-2 h-2 rounded-full bg-purple-500"></div>
+              mRNA (Messenger RNA)
+            </h3>
+            <p class="text-xs md:text-sm">
+              Rantai tunggal pembawa pesan. Hasil salinan DNA saat transkripsi.
+              Pada RNA, Timin (T) digantikan oleh Urasil (U).
+            </p>
+          </div>
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+            <h3
+              class="font-bold text-slate-800 text-sm md:text-base mb-1 flex items-center gap-2"
+            >
+              <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
+              tRNA (Transfer RNA)
+            </h3>
+            <p class="text-xs md:text-sm">
+              Molekul RNA yang bertugas membawa asam amino spesifik ke ribosom
+              berdasarkan kodon yang dibaca.
+            </p>
+          </div>
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+            <h3
+              class="font-bold text-slate-800 text-sm md:text-base mb-1 flex items-center gap-2"
+            >
+              <div class="w-2 h-2 rounded-full bg-slate-400"></div>
+              Ribosom
+            </h3>
+            <p class="text-xs md:text-sm">
+              Organel sel berbentuk seperti burger (sub-unit besar & kecil).
+              Berfungsi sebagai pabrik perakit protein saat tahap translasi.
+            </p>
+          </div>
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+            <h3 class="font-bold text-slate-800 text-sm md:text-base mb-1">
+              Kodon & Antikodon
+            </h3>
+            <p class="text-xs md:text-sm">
+              <strong>Kodon:</strong> Urutan 3 basa nitrogen pada mRNA (contoh:
+              AUG).<br />
+              <strong>Antikodon:</strong> Urutan 3 basa pada tRNA yang
+              berpasangan dengan kodon (contoh: UAC).
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-5 pt-2 text-center shrink-0">
+          <button
+            onclick="closeModal('info-modal')"
+            class="bg-blue-100 hover:bg-blue-200 text-blue-700 font-bold py-3 px-6 rounded-xl transition w-full"
+          >
+            Selesai
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC CANVAS & APLIKASI -->
+    <script>
+      // --- DATA KONFIGURASI TAHAPAN ---
+      const stepsData = [
+        {
+          id: 0,
+          title: "Struktur DNA",
+          desc: "Sintesis protein dimulai di Nukleus. DNA berbentuk heliks ganda (berpilin) menyimpan informasi. Perhatikan pasangan basa: A-T dan G-C.",
+          duration: 6, // Waktu (detik)
+          loc: "Inti Sel (Nukleus)",
+        },
+        {
+          id: 1,
+          title: "Inisiasi Transkripsi",
+          desc: "Enzim RNA Polimerase (merah muda) menempel pada DNA. Ikatan hidrogen antar basa terputus, membuat rantai ganda DNA terbuka (unzipping).",
+          duration: 8,
+          loc: "Inti Sel (Nukleus)",
+        },
+        {
+          id: 2,
+          title: "Elongasi Transkripsi",
+          desc: "RNA Polimerase menyusun mRNA. Basa RNA bebas masuk mencocokkan diri dengan cetakan DNA. Ingat: pada RNA, T diganti menjadi U (Urasil). A berpasangan dengan U.",
+          duration: 14,
+          loc: "Inti Sel (Nukleus)",
+        },
+        {
+          id: 3,
+          title: "Terminasi Transkripsi",
+          desc: "Penyalinan selesai. Rantai mRNA tunggal terlepas. DNA kembali menutup dan berpilin. mRNA siap keluar dari inti sel menuju sitoplasma.",
+          duration: 16, // KECEPATAN DIPERLAMBAT agar lebih natural
+          loc: "Inti Sel (Nukleus)",
+        },
+        {
+          id: 4,
+          title: "mRNA Menuju Ribosom",
+          desc: "mRNA tiba di Sitoplasma. Setiap 3 huruf basa pada mRNA disebut KODON. Ribosom sub-unit kecil mulai menempel pada mRNA.",
+          duration: 6,
+          loc: "Sitoplasma (Ribosom)",
+        },
+        {
+          id: 5,
+          title: "Inisiasi Translasi",
+          desc: "tRNA pertama membawa asam amino Metionin. Antikodon tRNA (UAC) berpasangan dengan Kodon Start mRNA (AUG). Sub-unit besar ribosom bergabung.",
+          duration: 10,
+          loc: "Sitoplasma (Ribosom)",
+        },
+        {
+          id: 6,
+          title: "Elongasi Translasi",
+          desc: "Ribosom bergeser membaca kodon. tRNA baru datang. Asam amino dirangkai satu per satu dengan ikatan peptida membentuk rantai protein.",
+          duration: 16,
+          loc: "Sitoplasma (Ribosom)",
+        },
+        {
+          id: 7,
+          title: "Terminasi Translasi",
+          desc: "Ribosom mencapai Kodon Stop. Rantai polipeptida (protein) dilepaskan. Protein siap melipat dan menjalankan fungsinya di dalam tubuh!",
+          duration: 8,
+          loc: "Sitoplasma (Ribosom)",
+        },
+      ];
+
+      // Definisi urutan step untuk setiap mode
+      const modes = [
+        [0, 1, 2, 3, 4, 5, 6, 7], // 0: Semua Proses
+        [0, 1, 2, 3], // 1: Transkripsi Saja
+        [4, 5, 6, 7], // 2: Translasi Saja
+      ];
+
+      // --- STATE APLIKASI ---
+      let currentModeIndex = 0;
+      let sequenceIndex = 0;
+      let isPlaying = false;
+      let stepProgress = 0;
+      let lastTime = 0;
+      let animId;
+
+      // --- KONFIGURASI VISUAL CANVAS ---
+      const C = {
+        A: "#ef4444",
+        T: "#3b82f6",
+        G: "#10b981",
+        C: "#eab308",
+        U: "#a855f7",
+        dnaBackbone: "#64748b",
+        rnaBackbone: "#94a3b8",
+        poly: "rgba(236, 72, 153, 0.4)",
+        polyBorder: "#ec4899",
+        ribosomeL: "rgba(56, 189, 248, 0.5)",
+        ribosomeS: "rgba(2, 132, 199, 0.5)",
+        trna: "#fb923c",
+        amino: "#f43f5e",
+        text: "#ffffff",
+      };
+
+      // Urutan Basa (Template DNA) -> AUG GCG UAC (mRNA)
+      const dnaSeq = ["T", "A", "C", "C", "G", "C", "A", "T", "G"];
+
+      const canvas = document.getElementById("sim-canvas");
+      const ctx = canvas.getContext("2d");
+      const uiTimeline = document.getElementById("timeline-container");
+      const uiProg = document.getElementById("progress-bar");
+      const uiStepCounter = document.getElementById("step-counter");
+      const uiLocBadge = document.getElementById("location-badge");
+      const uiLocText = document.getElementById("location-text");
+
+      // --- FUNGSI UI & LOGIKA DASAR ---
+
+      // Inisialisasi ikon Lucide
+      lucide.createIcons();
+
+      function startApp() {
+        const intro = document.getElementById("intro-screen");
+        intro.classList.add("opacity-0");
+        setTimeout(() => {
+          intro.classList.add("hidden");
+          document.getElementById("app-screen").classList.remove("hidden");
+
+          // Mulai Render Canvas saat layar app terbuka
+          resizeCanvas();
+          setMode(0);
+          isPlaying = true;
+          updatePlayIcon();
+          if (!animId) requestAnimationFrame(loop);
+        }, 500);
+      }
+
+      function goToIntro() {
+        isPlaying = false;
+        updatePlayIcon();
+        document.getElementById("app-screen").classList.add("hidden");
+        const intro = document.getElementById("intro-screen");
+        intro.classList.remove("hidden");
+        setTimeout(() => intro.classList.remove("opacity-0"), 50);
+      }
+
+      function setMode(idx) {
+        currentModeIndex = idx;
+        document.querySelectorAll(".mode-btn").forEach((btn, i) => {
+          if (i === idx) {
+            btn.className =
+              "mode-btn px-3 md:px-4 py-2 md:py-1.5 text-xs md:text-sm font-bold rounded-md transition-all bg-white shadow text-blue-600 whitespace-nowrap flex-1 lg:flex-none text-center";
+          } else {
+            btn.className =
+              "mode-btn px-3 md:px-4 py-2 md:py-1.5 text-xs md:text-sm font-bold rounded-md transition-all text-slate-500 hover:text-slate-700 hover:bg-slate-200 whitespace-nowrap flex-1 lg:flex-none text-center";
+          }
+        });
+        resetSim();
+      }
+
+      function resetSim() {
+        sequenceIndex = 0;
+        stepProgress = 0;
+        isPlaying = true;
+        updatePlayIcon();
+        updateTimeline();
+      }
+
+      function togglePlay() {
+        isPlaying = !isPlaying;
+        updatePlayIcon();
+      }
+
+      function updatePlayIcon() {
+        const icon = document.getElementById("play-icon");
+        const btn = document.getElementById("main-play-btn");
+        if (isPlaying) {
+          icon.setAttribute("data-lucide", "pause");
+          btn.classList.replace("bg-emerald-500", "bg-blue-600");
+          btn.classList.add("shadow-blue-500/40");
+        } else {
+          icon.setAttribute("data-lucide", "play");
+          btn.classList.replace("bg-blue-600", "bg-emerald-500");
+          btn.classList.remove("shadow-blue-500/40");
+        }
+        lucide.createIcons();
+      }
+
+      function nextStep() {
+        if (sequenceIndex < modes[currentModeIndex].length - 1) {
+          sequenceIndex++;
+          stepProgress = 0;
+          updateTimeline();
+        }
+      }
+
+      function prevStep() {
+        if (sequenceIndex > 0) {
+          sequenceIndex--;
+          stepProgress = 0;
+          updateTimeline();
+        } else {
+          stepProgress = 0;
+        }
+      }
+
+      function updateTimeline() {
+        const currentSteps = modes[currentModeIndex];
+        uiStepCounter.innerText = `Tahap ${sequenceIndex + 1}/${currentSteps.length}`;
+
+        const currentGlobalStep = currentSteps[sequenceIndex];
+        const loc = stepsData[currentGlobalStep].loc;
+        uiLocText.innerText = loc;
+
+        let html = "";
+        currentSteps.forEach((stepIdx, i) => {
+          const data = stepsData[stepIdx];
+          const isActive = i === sequenceIndex;
+          const isPast = i < sequenceIndex;
+
+          const dotClass = isActive
+            ? "bg-blue-600 scale-125 ring-4 ring-blue-100 shadow-md"
+            : isPast
+              ? "bg-emerald-500"
+              : "bg-slate-300";
+          const textClass = isActive
+            ? "text-blue-700 font-bold"
+            : isPast
+              ? "text-slate-700 font-medium"
+              : "text-slate-400";
+
+          html += `
+                    <div class="relative flex gap-4 md:gap-5 group transition-all duration-300" id="timeline-item-${i}">
+                        <div class="z-10 w-8 h-8 md:w-10 md:h-10 rounded-full ${dotClass} border-4 border-white flex items-center justify-center text-white transition-all shrink-0">
+                            ${isPast ? '<i data-lucide="check" class="w-4 h-4 md:w-5 md:h-5"></i>' : `<span class="text-xs md:text-sm font-bold">${i + 1}</span>`}
+                        </div>
+                        <div class="flex-1 pt-1 md:pt-2 pb-4 md:pb-6">
+                            <h4 class="${textClass} text-sm md:text-base mb-2 flex items-center gap-2">
+                                ${data.title}
+                                ${isActive ? '<span class="flex h-2 w-2 relative"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span></span>' : ""}
+                            </h4>
+                            ${
+                              isActive
+                                ? `
+                                <div class="text-xs md:text-sm text-slate-600 leading-relaxed bg-blue-50/80 p-3 md:p-4 rounded-xl border border-blue-100 fade-in shadow-sm">
+                                    ${data.desc}
+                                </div>
+                            `
+                                : ""
+                            }
+                        </div>
+                    </div>
+                `;
+        });
+        uiTimeline.innerHTML = html;
+        lucide.createIcons();
+
+        // Auto-scroll timeline panel
+        const activeItem = document.getElementById(
+          `timeline-item-${sequenceIndex}`,
+        );
+        if (activeItem) {
+          const container = document.getElementById("scroll-container");
+          container.scrollTo({
+            top: activeItem.offsetTop - 20,
+            behavior: "smooth",
+          });
+        }
+      }
+
+      // --- FUNGSI MODAL ---
+      function openModal(id) {
+        const modal = document.getElementById(id);
+        modal.classList.remove("hidden");
+        setTimeout(() => {
+          modal.classList.remove("opacity-0");
+          document.getElementById(`${id}-content`).classList.remove("scale-95");
+        }, 10);
+      }
+
+      function closeModal(id) {
+        const modal = document.getElementById(id);
+        modal.classList.add("opacity-0");
+        document.getElementById(`${id}-content`).classList.add("scale-95");
+        setTimeout(() => {
+          modal.classList.add("hidden");
+        }, 300);
+      }
+
+      // --- MESIN RENDER CANVAS ---
+      function resizeCanvas() {
+        if (!canvas || !canvas.parentElement) return;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        // Fallback width/height jika di-hide
+        if (rect.width === 0 || rect.height === 0) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.scale(dpr, dpr);
+        canvas.style.width = `${rect.width}px`;
+        canvas.style.height = `${rect.height}px`;
+      }
+
+      function loop(time) {
+        // FIX: Mencegah loncatan waktu (delta time) yang besar saat pertama kali klik "Mulai"
+        if (lastTime === 0) lastTime = time;
+
+        const dt = (time - lastTime) / 1000;
+        lastTime = time;
+
+        if (isPlaying) {
+          const stepIdx = modes[currentModeIndex][sequenceIndex];
+          const duration = stepsData[stepIdx].duration;
+          stepProgress += dt / duration;
+
+          if (stepProgress >= 1) {
+            if (sequenceIndex < modes[currentModeIndex].length - 1) {
+              sequenceIndex++;
+              stepProgress = 0;
+              updateTimeline();
+            } else {
+              stepProgress = 1;
+              isPlaying = false;
+              updatePlayIcon();
+            }
+          }
+          uiProg.style.width = `${stepProgress * 100}%`;
+        }
+
+        draw();
+        animId = requestAnimationFrame(loop);
+      }
+
+      // Helper Canvas
+      function getComp(base, isRNA = false) {
+        if (base === "A") return isRNA ? "U" : "T";
+        if (base === "T") return "A";
+        if (base === "G") return "C";
+        if (base === "C") return "G";
+        return "A";
+      }
+
+      function getAminoAcid(codon) {
+        if (codon === "AUG") return "Met";
+        if (codon === "GCG") return "Ala";
+        if (codon === "UAC") return "Tyr";
+        return "AA";
+      }
+
+      // Menggambar Basa Nitrogen (Kotak berwarna dengan Teks)
+      function drawNucleotide(x, y, type, isRNA = false) {
+        const size = 26; // Sedikit lebih besar
+        const radius = 6;
+
+        ctx.fillStyle = C[type] || "#fff";
+        ctx.beginPath();
+        if (isRNA) {
+          ctx.arc(x, y, size / 2, 0, Math.PI * 2);
+        } else {
+          ctx.roundRect(x - size / 2, y - size / 2, size, size, radius);
+        }
+        ctx.fill();
+
+        // Highlight efek kaca
+        ctx.fillStyle = "rgba(255,255,255,0.2)";
+        ctx.beginPath();
+        if (isRNA) ctx.arc(x, y - 5, size / 3, 0, Math.PI * 2);
+        else
+          ctx.roundRect(x - size / 2, y - size / 2, size, size / 2.5, [
+            radius,
+            radius,
+            0,
+            0,
+          ]);
+        ctx.fill();
+
+        // Huruf Basa
+        ctx.fillStyle = C.text;
+        ctx.font = "bold 13px JetBrains Mono, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(type, x, y + 1);
+      }
+
+      // Core Drawing
+      function draw() {
+        const w = canvas.width / (window.devicePixelRatio || 1);
+        const h = canvas.height / (window.devicePixelRatio || 1);
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.save(); // Simpan state canvas sebelum scaling
+
+        // Logika responsif: Perkecil (zoom out) isi canvas jika di layar HP/sempit
+        const safeWidth = 750; // Lebar referensi ideal
+        if (w < safeWidth) {
+          const scale = w / safeWidth;
+          // Translasi ke tengah, scale, lalu kembali agar zoom terpusat
+          ctx.translate(w / 2, h / 2);
+          ctx.scale(scale, scale);
+          ctx.translate(-w / 2, -h / 2);
+        }
+
+        const stepIdx = modes[currentModeIndex][sequenceIndex];
+        const p = stepProgress;
+
+        if (stepIdx <= 3) drawTranscriptionPhase(w, h, stepIdx, p);
+        else if (stepIdx >= 4) drawTranslationPhase(w, h, stepIdx, p);
+
+        ctx.restore(); // Kembalikan state canvas (hindari efek scale terakumulasi)
+      }
+
+      // Fungsi Kalkulasi Heliks Parametrik Z-Sorted (Membuat bentuk pilin 3D asli)
+      function getHelixPoint(
+        i,
+        isTop,
+        isUnzipped,
+        polyX,
+        bubbleProgress,
+        dnaTwist,
+        startX,
+        spacingX,
+        centerY,
+      ) {
+        const freq = 0.65; // Kerapatan pilinan heliks
+        const amp = 55; // JARAK ATAS-BAWAH DIPERLEBAR
+        const flatDist = 80; // Jarak flat saat unzipped (Lebih lebar)
+
+        const bx = startX + i * spacingX;
+        const angle = i * freq + dnaTwist;
+
+        // Y: Gerakan osilasi (atas-bawah)
+        let helixY = centerY + Math.cos(angle) * amp * (isTop ? -1 : 1);
+        let flatY = centerY + (isTop ? -flatDist : flatDist);
+
+        // Z: Gerakan kedalaman (depan-belakang)
+        let helixZ = Math.sin(angle) * (isTop ? 1 : -1);
+        let flatZ = 0;
+
+        let unzipFactor = 0;
+        if (isUnzipped) {
+          let distToPol = Math.abs(bx - polyX);
+          let bubbleRadius = 140; // Area lebar gelembung pembukaan
+          if (distToPol < bubbleRadius) {
+            // Cosine curve interpolation for smooth bubble
+            unzipFactor = Math.cos((distToPol / bubbleRadius) * (Math.PI / 2));
+            unzipFactor *= bubbleProgress;
+          }
+        }
+
+        return {
+          x: bx,
+          y: helixY * (1 - unzipFactor) + flatY * unzipFactor,
+          z: helixZ * (1 - unzipFactor) + flatZ * unzipFactor,
+          unzipFactor: unzipFactor,
+        };
+      }
+
+      function drawTranscriptionPhase(w, h, step, p) {
+        const centerX = w / 2;
+        const centerY = h / 2;
+        const spacingX = 40; // Jarak horizontal antar basa
+        const totalBases = dnaSeq.length;
+        const startX = centerX - ((totalBases - 1) * spacingX) / 2;
+
+        // Variabel Animasi
+        let bubbleProgress = 0;
+        let polyX = -100;
+        let polyAlpha = 0;
+        let mrnaForming = 0;
+        let dnaTwist = lastTime * 0.002;
+        let isUnzipped = false;
+
+        if (step === 0) {
+          // Hanya mutar heliks
+        } else if (step === 1) {
+          polyAlpha = Math.min(1, p * 2);
+          polyX = centerX - 60;
+          bubbleProgress = p;
+          dnaTwist = 0;
+          isUnzipped = true;
+        } else if (step === 2) {
+          polyAlpha = 1;
+          polyX = centerX - 60 + p * 120;
+          bubbleProgress = 1;
+          mrnaForming = p;
+          dnaTwist = 0;
+          isUnzipped = true;
+        } else if (step === 3) {
+          polyAlpha = 1 - p;
+          polyX = centerX + 60 + p * 100;
+          bubbleProgress = 1 - p;
+          mrnaForming = 1;
+          dnaTwist = p * (lastTime * 0.002);
+          isUnzipped = p < 0.8;
+        }
+
+        // Array render queue untuk mensimulasikan efek 3D / Z-Sorting
+        let drawQueue = [];
+
+        // --- Gambar RNA Polimerase (di layer background tetap) ---
+        if (polyAlpha > 0) {
+          ctx.save();
+          ctx.globalAlpha = polyAlpha;
+          ctx.fillStyle = C.poly;
+          ctx.strokeStyle = C.polyBorder;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.ellipse(polyX, centerY, 80, 70, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#fff";
+          ctx.font = "bold 12px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("RNA Polimerase", polyX, centerY - 55);
+          ctx.restore();
+        }
+
+        // Kumpulkan semua titik dan segmen untuk diurutkan berdasarkan kedalaman (Z)
+        for (let i = 0; i < totalBases; i++) {
+          let ptTop = getHelixPoint(
+            i,
+            true,
+            isUnzipped,
+            polyX,
+            bubbleProgress,
+            dnaTwist,
+            startX,
+            spacingX,
+            centerY,
+          );
+          let ptBot = getHelixPoint(
+            i,
+            false,
+            isUnzipped,
+            polyX,
+            bubbleProgress,
+            dnaTwist,
+            startX,
+            spacingX,
+            centerY,
+          );
+
+          const baseTpl = dnaSeq[i];
+          const baseCod = getComp(baseTpl);
+
+          // 1. Hidrogen Bond (Garis antar basa) - hanya gambar jika belum terurai lebar
+          if (ptTop.unzipFactor < 0.6) {
+            drawQueue.push({
+              type: "bond",
+              z: 0, // di tengah-tengah
+              x1: ptTop.x,
+              y1: ptTop.y,
+              x2: ptBot.x,
+              y2: ptBot.y,
+              alpha: 1 - ptTop.unzipFactor,
+            });
+          }
+
+          // 2. Basa DNA
+          drawQueue.push({
+            type: "base",
+            z: ptTop.z,
+            x: ptTop.x,
+            y: ptTop.y,
+            char: baseCod,
+            isRNA: false,
+          });
+          drawQueue.push({
+            type: "base",
+            z: ptBot.z,
+            x: ptBot.x,
+            y: ptBot.y,
+            char: baseTpl,
+            isRNA: false,
+          });
+
+          // 3. Tulang Punggung DNA (Backbones)
+          if (i < totalBases - 1) {
+            let nextTop = getHelixPoint(
+              i + 1,
+              true,
+              isUnzipped,
+              polyX,
+              bubbleProgress,
+              dnaTwist,
+              startX,
+              spacingX,
+              centerY,
+            );
+            let nextBot = getHelixPoint(
+              i + 1,
+              false,
+              isUnzipped,
+              polyX,
+              bubbleProgress,
+              dnaTwist,
+              startX,
+              spacingX,
+              centerY,
+            );
+
+            drawQueue.push({
+              type: "backbone",
+              z: (ptTop.z + nextTop.z) / 2,
+              x1: ptTop.x,
+              y1: ptTop.y,
+              x2: nextTop.x,
+              y2: nextTop.y,
+            });
+            drawQueue.push({
+              type: "backbone",
+              z: (ptBot.z + nextBot.z) / 2,
+              x1: ptBot.x,
+              y1: ptBot.y,
+              x2: nextBot.x,
+              y2: nextBot.y,
+            });
+          }
+
+          // 4. Proses Transkripsi mRNA
+          if (step >= 2) {
+            const mrnaTargetCount =
+              step === 2 ? mrnaForming * totalBases : totalBases;
+            if (i < mrnaTargetCount) {
+              const baseRna = getComp(baseTpl, true);
+              let rnaY = ptBot.y - 32; // Nempel tepat di atas basa template
+              let rnaX = ptBot.x;
+              let rnaZ = ptBot.z + 0.1; // Sedikit di depan template strand
+              let rnaAlpha = 1;
+
+              if (step === 2 && i >= mrnaTargetCount - 1) {
+                const localP = mrnaTargetCount % 1;
+                rnaY =
+                  centerY + 120 - localP * (centerY + 120 - (ptBot.y - 32));
+                rnaAlpha = localP;
+              }
+
+              if (step === 3) {
+                rnaY = ptBot.y - 32 - p * 140; // Mengambang menjauh lebih tinggi
+                rnaX = ptBot.x + p * 60;
+                rnaZ = 5; // Paksa ke layer paling depan saat dilepas
+              }
+
+              drawQueue.push({
+                type: "base",
+                z: rnaZ,
+                x: rnaX,
+                y: rnaY,
+                char: baseRna,
+                isRNA: true,
+                alpha: rnaAlpha,
+              });
+
+              // Tulang punggung mRNA
+              if (i > 0 && Math.floor(mrnaTargetCount) > i) {
+                let prevBot = getHelixPoint(
+                  i - 1,
+                  false,
+                  isUnzipped,
+                  polyX,
+                  bubbleProgress,
+                  dnaTwist,
+                  startX,
+                  spacingX,
+                  centerY,
+                );
+                let pRnaX = prevBot.x;
+                let pRnaY = prevBot.y - 32;
+                if (step === 3) {
+                  pRnaX += p * 60;
+                  pRnaY = prevBot.y - 32 - p * 140;
+                }
+                drawQueue.push({
+                  type: "mrna-backbone",
+                  z: rnaZ,
+                  x1: pRnaX,
+                  y1: pRnaY,
+                  x2: rnaX,
+                  y2: rnaY,
+                  alpha: 1,
+                });
+              }
+            }
+          }
+        }
+
+        // Render Queue diurutkan berdasarkan Z (Kedalaman), yang terdalam di render duluan
+        drawQueue.sort((a, b) => a.z - b.z);
+
+        drawQueue.forEach((item) => {
+          ctx.globalAlpha = item.alpha !== undefined ? item.alpha : 1;
+
+          if (item.type === "bond") {
+            ctx.strokeStyle = "rgba(255,255,255,0.2)";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(item.x1, item.y1);
+            ctx.lineTo(item.x2, item.y2);
+            ctx.stroke();
+          } else if (item.type === "backbone") {
+            ctx.strokeStyle = C.dnaBackbone;
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(item.x1, item.y1);
+            ctx.lineTo(item.x2, item.y2);
+            ctx.stroke();
+          } else if (item.type === "mrna-backbone") {
+            ctx.strokeStyle = C.rnaBackbone;
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(item.x1, item.y1);
+            ctx.lineTo(item.x2, item.y2);
+            ctx.stroke();
+          } else if (item.type === "base") {
+            drawNucleotide(item.x, item.y, item.char, item.isRNA);
+          }
+        });
+        ctx.globalAlpha = 1; // Reset
+
+        // Label
+        if (step < 3) {
+          ctx.fillStyle = "rgba(255,255,255,0.4)";
+          ctx.font = "11px sans-serif";
+          ctx.textAlign = "right";
+          ctx.fillText(
+            "Coding Strand (5' \u2192 3')",
+            startX - 25,
+            centerY - 65,
+          );
+          ctx.fillText(
+            "Template Strand (3' \u2192 5')",
+            startX - 25,
+            centerY + 65,
+          );
+        }
+      }
+
+      function drawTranslationPhase(w, h, step, p) {
+        const centerX = w / 2;
+        const centerY = h / 2;
+        const spacingX = 40;
+
+        // State Translasi
+        let mrnaY = centerY + 40;
+        let mrnaXOffset = 0;
+        let riboX = centerX - 80;
+        let riboAlpha = 0;
+
+        // tRNAs array
+        let activeTrnas = [];
+        let completedAcids = [];
+
+        if (step === 4) {
+          mrnaY = centerY;
+        } else if (step === 5) {
+          riboAlpha = Math.min(1, p * 2);
+          riboX = centerX - spacingX;
+
+          let ty = centerY - 150 + p * 110;
+          activeTrnas.push({
+            codonIdx: 0,
+            y: ty,
+            name: getAminoAcid("AUG"),
+            anti: ["U", "A", "C"],
+          });
+        } else if (step === 6) {
+          riboAlpha = 1;
+
+          if (p < 0.5) {
+            riboX = centerX - spacingX + p * 2 * spacingX * 3;
+            completedAcids.push("Met");
+
+            let ty = centerY - 150 + p * 2 * 110;
+            activeTrnas.push({
+              codonIdx: 1,
+              y: ty,
+              name: getAminoAcid("GCG"),
+              anti: ["C", "G", "C"],
+            });
+            activeTrnas.push({
+              codonIdx: 0,
+              y: centerY - 40,
+              name: "Met",
+              anti: ["U", "A", "C"],
+              leaving: p * 2,
+            });
+          } else {
+            const p2 = (p - 0.5) * 2;
+            riboX = centerX + spacingX * 2 + p2 * spacingX * 3;
+            completedAcids.push("Met", "Ala");
+
+            let ty = centerY - 150 + p2 * 110;
+            activeTrnas.push({
+              codonIdx: 2,
+              y: ty,
+              name: getAminoAcid("UAC"),
+              anti: ["A", "U", "G"],
+            });
+            activeTrnas.push({
+              codonIdx: 1,
+              y: centerY - 40,
+              name: "Ala",
+              anti: ["C", "G", "C"],
+              leaving: p2,
+            });
+          }
+        } else if (step === 7) {
+          riboAlpha = 1 - p;
+          riboX = centerX + spacingX * 5;
+          completedAcids = ["Met", "Ala", "Tyr"];
+        }
+
+        // --- Gambar Ribosom ---
+        if (riboAlpha > 0) {
+          ctx.save();
+          ctx.globalAlpha = riboAlpha;
+
+          // Subunit Besar (Atas)
+          ctx.fillStyle = C.ribosomeL;
+          ctx.beginPath();
+          ctx.roundRect(riboX - 70, mrnaY - 65, 140, 65, [45, 45, 5, 5]);
+          ctx.fill();
+          ctx.strokeStyle = "#0ea5e9";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // A P E sites
+          ctx.fillStyle = "rgba(0,0,0,0.2)";
+          ctx.font = "bold 16px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("E", riboX - 40, mrnaY - 30);
+          ctx.fillText("P", riboX, mrnaY - 30);
+          ctx.fillText("A", riboX + 40, mrnaY - 30);
+
+          // Subunit Kecil (Bawah)
+          ctx.fillStyle = C.ribosomeS;
+          ctx.beginPath();
+          ctx.roundRect(riboX - 60, mrnaY + 5, 120, 35, [10, 10, 35, 35]);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#fff";
+          ctx.font = "11px sans-serif";
+          ctx.fillText("Ribosom", riboX, mrnaY + 25);
+
+          ctx.restore();
+        }
+
+        // --- Gambar mRNA (AUG GCG UAC) ---
+        const totalBases = dnaSeq.length;
+        const startX =
+          centerX - ((totalBases - 1) * spacingX) / 2 + mrnaXOffset;
+
+        // Gambar Backbone
+        ctx.strokeStyle = C.rnaBackbone;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(startX, mrnaY);
+        ctx.lineTo(startX + (totalBases - 1) * spacingX, mrnaY);
+        ctx.stroke();
+
+        // Gambar Kotak Kodon (Groups of 3)
+        ctx.strokeStyle = "rgba(255,255,255,0.3)";
+        ctx.setLineDash([4, 4]);
+        for (let c = 0; c < 3; c++) {
+          ctx.strokeRect(
+            startX + c * 3 * spacingX - 18,
+            mrnaY - 18,
+            spacingX * 2 + 36,
+            36,
+          );
+          ctx.fillStyle = "rgba(255,255,255,0.5)";
+          ctx.font = "11px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(
+            `Kodon ${c + 1}`,
+            startX + c * 3 * spacingX + spacingX,
+            mrnaY + 30,
+          );
+        }
+        ctx.setLineDash([]);
+
+        // Gambar Basa mRNA
+        for (let i = 0; i < totalBases; i++) {
+          const baseTpl = dnaSeq[i];
+          const baseRna = getComp(baseTpl, true);
+          drawNucleotide(startX + i * spacingX, mrnaY, baseRna, true);
+        }
+
+        // --- Gambar tRNA & Rantai Polipeptida ---
+        activeTrnas.forEach((trna) => {
+          const tx = startX + trna.codonIdx * 3 * spacingX + spacingX;
+          let finalY = trna.y;
+          let alpha = 1;
+
+          if (trna.leaving) {
+            finalY -= trna.leaving * 120;
+            alpha = 1 - trna.leaving;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = alpha;
+
+          // Gambar badan tRNA
+          ctx.fillStyle = C.trna;
+          ctx.beginPath();
+          ctx.moveTo(tx, finalY - 15);
+          ctx.lineTo(tx - 25, finalY - 45);
+          ctx.lineTo(tx + 25, finalY - 45);
+          ctx.fill();
+
+          ctx.fillStyle = "#fff";
+          ctx.font = "bold 10px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("tRNA", tx, finalY - 32);
+
+          // Gambar Antikodon
+          trna.anti.forEach((ab, idx) => {
+            drawNucleotide(
+              tx - spacingX + idx * spacingX,
+              finalY - 15,
+              ab,
+              true,
+            );
+          });
+
+          // Gambar Asam Amino di atas tRNA
+          if (!trna.leaving) {
+            ctx.fillStyle = C.amino;
+            ctx.beginPath();
+            ctx.arc(tx, finalY - 60, 16, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#fff";
+            ctx.font = "bold 11px sans-serif";
+            ctx.fillText(trna.name, tx, finalY - 60);
+
+            // Hubungkan dengan asam amino sebelumnya (JARAK DIPERLEBAR)
+            if (completedAcids.length > 0) {
+              // Garis Peptida
+              ctx.strokeStyle = "#fff";
+              ctx.lineWidth = 3.5;
+              ctx.beginPath();
+              ctx.moveTo(tx, finalY - 60);
+              ctx.lineTo(tx - 60, finalY - 85);
+              ctx.stroke();
+
+              // Gambar rantai yang sudah jadi mengekor di belakang dengan jarak lega
+              completedAcids.forEach((aa, i) => {
+                let cx = tx - 60 - i * 60; // Jarak antar asam amino (60px)
+                let cy = finalY - 85 - i * 20; // Sedikit condong ke atas
+
+                if (i > 0) {
+                  ctx.beginPath();
+                  ctx.moveTo(cx + 60, cy + 20);
+                  ctx.lineTo(cx, cy);
+                  ctx.stroke();
+                }
+
+                ctx.fillStyle = C.amino;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 16, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = "#fff";
+                ctx.fillText(aa, cx, cy);
+              });
+            }
+          }
+          ctx.restore();
+        });
+
+        // Terminasi: Rantai melayang bebas
+        if (step === 7) {
+          const tx = centerX;
+          let finalY = centerY - 120 - p * 60; // Mengambang naik
+
+          completedAcids.forEach((aa, i) => {
+            let cx = tx - i * 65; // JARAK DIPERLEBAR jadi 65px
+            let cy = finalY;
+
+            if (i > 0) {
+              ctx.strokeStyle = "#fff";
+              ctx.lineWidth = 3.5;
+              ctx.beginPath();
+              ctx.moveTo(cx + 65, cy);
+              ctx.lineTo(cx, cy);
+              ctx.stroke();
+            }
+
+            ctx.fillStyle = C.amino;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 16, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Highlight
+            ctx.fillStyle = "rgba(255,255,255,0.3)";
+            ctx.beginPath();
+            ctx.arc(cx - 5, cy - 5, 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#fff";
+            ctx.textAlign = "center";
+            ctx.font = "bold 11px sans-serif";
+            ctx.fillText(aa, cx, cy);
+          });
+
+          if (p > 0.2) {
+            ctx.fillStyle = "rgba(255,255,255," + (p - 0.2) * 2 + ")";
+            ctx.font = "bold 15px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("Protein Fungsional Terbentuk!", tx - 65, finalY - 35);
+          }
+        }
+      }
+
+      // Listener Resize Windows
+      window.addEventListener("resize", resizeCanvas);
+    </script>
+  </body>
+</html>
